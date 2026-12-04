@@ -50,6 +50,11 @@ type Quote = {
   overlayImages: OverlayImage[]
 }
 
+type DragTarget =
+  | 'textLayout'
+  | 'sourceLayout'
+  | {type: 'overlay'; id: number}
+
 // サンプルデータ（仮）
 const initialQuotes: Quote[] = [
   { 
@@ -159,9 +164,9 @@ function App() {
   //画面上の要素の位置やサイズを取得
   const  containerRef = useRef<HTMLDivElement>(null)
   //ドラッグの開始の有無を管理
-  const draggingTarget = useRef<'textLayout' | 'sourceLayout' | { type: 'overlay'; id: number } | null>(null)
+  const draggingTarget = useRef<DragTarget | null>(null)
   const [quotes, setQuotes] = useState<Quote[]>(initialQuotes)
-  const [activeTarget, setActiveTarget] = useState<'textLayout' | 'sourceLayout' | { type: 'overlay' ; id: number } | null>(null)
+  const [activeTarget, setActiveTarget] = useState<DragTarget | null>(null)
   //指と言葉の中心のズレを記憶
   const dragOffset = useRef({ x: 0, y: 0 })
 
@@ -276,11 +281,11 @@ function App() {
           })
         }
       })
-  }
+  )}
 
   //ドラッグ処理
   const handlePointerDown = (
-    target: 'textLayout' | 'sourceLayout', | { type: 'overlay'; id: number }
+    target: DragTarget,
     e: React.PointerEvent
   ) => {
     e.stopPropagation()
@@ -290,14 +295,14 @@ function App() {
     const pointerX = ((e.clientX - rect.left) / rect.width) * 100
     const pointerY = ((e.clientY - rect.top) / rect.height) * 100
 
-    let currentPosition = TextPosition
+    let currentPosition: TextPosition
 
     if (target === 'textLayout' || target === 'sourceLayout') {
       currentPosition = currentQuote[target].position
     }else {
       const image = currentQuote.overlayImages.find((img) => img.id === target.id)
-      if (!iamge) return
-        currentPosition = image.position
+    if (!image) return
+      currentPosition = image.position
     }
 
     dragOffset.current = {
@@ -306,12 +311,13 @@ function App() {
     }
     
     draggingTarget.current = target
-    setActiveTarget(target === 'textLayout' || target === 'sourceLayout' ? target : null)
+    setActiveTarget(target)
   }
 
   //ドラッグ中
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!draggingTarget.current) return
+    const target = draggingTarget.current
+    if (!target) return
     if (!containerRef.current) return
 
     const rect = containerRef.current.getBoundingClientRect()
@@ -321,8 +327,16 @@ function App() {
     const x = Math.round(pointerX + dragOffset.current.x)
     const y = Math.round(pointerY + dragOffset.current.y)
 
-    handleTextPositionChange(draggingTarget.current, 'x', Math.max(0, Math.min(100, x)))
-    handleTextPositionChange(draggingTarget.current, 'y', Math.max(0, Math.min(100, y)))
+    const clampedX = Math.max(0, Math.min(100, x))
+    const clampedY = Math.max(0, Math.min(100, y))
+
+    if (target === 'textLayout' || target === 'sourceLayout'){
+      handleTextPositionChange(target, 'x', clampedX)
+      handleTextPositionChange(target, 'y', clampedY)
+    }else{
+      handleImagePositionChange(target.id, 'x', clampedX)
+      handleImagePositionChange(target.id, 'y', clampedY)
+    }
   }
 
   //ドラッグ終了

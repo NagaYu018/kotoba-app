@@ -13,10 +13,23 @@ React + Vite + TypeScript + vite-plugin-pwa。将来 Cloudflare Pages/Workers/D1
 - `docs/STATUS.md`（現在地・次の作業）
 - 必要なときだけ: `docs/DESIGN.md`（設計判断）、`docs/features.md`（機能・ロードマップ）
 
+## 変更の権限
+- ソースや設定などコードの変更は許可制（事前に内容を示して確認する）
+- `CLAUDE.md` と `docs/` は確認なしで編集してよい。ただし変更内容は必ず共有する
+
+## Git
+- 複数端末で作業する。開始時に `git pull`、終了時に `git status` を確認して commit と push
+- commit と push はユーザーが行う（Claude は頼まれたときだけ）
+
 ## コマンド
-`npm run dev` / `npm run build` / `npx tsc --noEmit`
+- `npm ci`：`package-lock.json` の通りに依存を入れる
+- `npm run dev`：開発サーバー
+- `npx tsc -b`：型チェック
+- `npm run lint`：ESLint
+- `npm run build`：本番ビルド
+- `npm run preview`：ビルド結果の確認（Service Worker もこちら）
 
 ## 規約
 - 型名は単数形PascalCase、プロパティはcamelCase（`OverlayImage` / `overlayImages`）
 - stateは直接変更せず、スプレッド構文で新しいオブジェクトを作る
-- 位置・サイズは px ではなく %
+- 要素の位置と画像サイズは %、文字サイズと字間は px

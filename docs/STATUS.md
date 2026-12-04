@@ -1,9 +1,14 @@
-# STATUS（2026-12-03 時点）
+# STATUS（2026-12-04 時点）
 
-※ チャットでのやり取りから作成。リポジトリの実状態は未確認。最初に `git log -3` と `npx tsc --noEmit` で確認すること。
+## 最初にやること
+- 別の端末では `git pull` の後、`~/dotfiles` の `./install.sh` と `npm ci`
+- 型エラーが残り1件：`src/App.tsx` 367行目の背景色（`currentQuote.value` の参照誤り）。直したら `npx tsc -b` → `npm run dev` で表示と文字のドラッグを確認
+- その後、下の手順4（画像のドラッグはこれで動く見込み。未確認）
+- `npm run lint` のエラー1件：204行目の全角スペース（`reader.onload` の行）
+- `npm audit` は開発用依存に脆弱性24件を報告（`--omit=dev` では0件）。対応は未検討
 
 ## 完了
-- プロジェクト作成、PWA設定（manifest / Service Worker）、GitHub連携
+- プロジェクト作成、PWA設定（manifest / Service Worker。アイコン画像は未配置）、GitHub連携
 - 言葉・出典の表示、ランダム切替（今の言葉を除外）
 - 文字スタイル（フォント・サイズ・太さ・色・斜体・行間・配置・文字間隔）
 - 言葉/出典のドラッグ移動（指との相対オフセット保持）、選択枠、空白タップで選択解除
@@ -11,17 +16,19 @@
 - 重ね画像：型・追加・表示まで
 
 ## 作業中：重ね画像のドラッグ移動
-`draggingTarget` を `{ type: 'overlay'; id: number }` 対応に変更済み、`handleImagePositionChange` 作成済み。残り:
-1. `type DragTarget = 'textLayout' | 'sourceLayout' | { type: 'overlay'; id: number }` を定義し、`draggingTarget` と `activeTarget` の両方に適用（型の重複解消）
-2. `handlePointerDown` を DragTarget 対応に（画像は `find` で取得）
-3. `handlePointerMove` で overlay のとき `handleImagePositionChange` を呼ぶ
+1. ✅ `DragTarget` 型を定義し、`draggingTarget`・`activeTarget`・`handlePointerDown` に適用
+2. ✅ `handlePointerDown` を DragTarget 対応に（画像は `find` で取得）
+3. ✅ `handlePointerMove` で対象により文字用・画像用の更新関数を呼び分け
 4. JSX の `<img>` に `onPointerDown` と選択枠を追加
+
+後で検討：位置更新を `{ x, y }` でまとめて渡すリファクタリング。更新関数は文字用・画像用に分けたままにし、同じ分岐が2か所目に必要になったら振り分け関数を作る
 
 ## 次
 - 画像のサイズ・アスペクト比・透明度・重なり順の編集（サイズ変更はドラッグハンドルも検討）
 - デザインテンプレート保存、言葉の保存・一覧・編集・削除（ローカル）
 
 ## 既知の注意点
+- `vite.config.ts` が指定する `pwa-192x192.png`・`pwa-512x512.png` などが `public/` にない
 - スライダーは `textLayout` 固定（出典用なし）
 - 日本語フォントでは `font-style: italic` がほぼ効かない（仕様として許容）
 - ランダムボタンは開発確認用の仮ボタン（画面分割時に移動）
