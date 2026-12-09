@@ -4,6 +4,7 @@
   height: 100vh;
   background-color: #000000;
   overflow: hidden;
+  touch-action: none;
 }
 
 .quote-text {
@@ -12,6 +13,7 @@
   width: auto;
   white-space: nowrap;
   display: inline-block;
+  touch-action: none;
 }
 
 .source-text {
@@ -21,6 +23,11 @@
   width: auto;
   white-space: nowrap;
   display: inline-block;
+  touch-action: none;
+}
+
+.overlay-image {
+  touch-action: none;
 }
 
 .selected {
