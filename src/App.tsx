@@ -172,7 +172,7 @@ function App() {
 
   //今表示する言葉
   const currentQuote = quotes[currentIndex]
- //引数：どの軸を変えるか(axis)，どんな値に変えるか(value)
+ //引数：どの軸を変えるか(axis)，どんな値に変                                                        えるか(value)
   const handleTextPositionChange = (
     target: 'textLayout' | 'sourceLayout',
     axis: 'x' | 'y', 
@@ -201,7 +201,7 @@ function App() {
     if (!file) return
     
     const reader = new FileReader()
-    reader.onload = () => {　//読み込みが終わったら，ここが呼ばれる
+    reader.onload = () => {  //読み込みが終わったら，ここが呼ばれる
       const imageUrl = reader.result as string
       //ここでImageUrlをstateに保存する処理を書く
       handleBackgroundImageChange(imageUrl)
@@ -364,7 +364,7 @@ function App() {
         style={{ 
           backgroundColor: 
             currentQuote.background.type === 'color'
-              ? currentQuote.value
+              ? currentQuote.background.value
               : undefined,
           backgroundImage:
             currentQuote.background.type === 'image'
@@ -417,6 +417,15 @@ function App() {
            <img
              key={image.id}
              src={image.url}
+             draggable={false}
+             className={`'overlay-image' ${
+              activeTarget !== null &&
+              typeof activeTarget === 'object' &&
+              activeTarget.id === image.id
+                ? 'selected'
+                : ''}`
+             }
+             onPointerDown={(e) => handlePointerDown({ type: 'overlay', id:image.id }, e)}
              style={{
                position: 'absolute',
                left: `${image.position.x}%`,
