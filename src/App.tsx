@@ -370,8 +370,6 @@ function App() {
             currentQuote.background.type === 'image'
               ? `url(${currentQuote.background.url})`
               : undefined,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
         }}
         onPointerDown={() => setActiveTarget(null)}
         onPointerMove={handlePointerMove}
@@ -418,7 +416,7 @@ function App() {
              key={image.id}
              src={image.url}
              draggable={false}
-             className={`'overlay-image' ${
+             className={`overlay-image ${
               activeTarget !== null &&
               typeof activeTarget === 'object' &&
               activeTarget.id === image.id
@@ -427,13 +425,11 @@ function App() {
              }
              onPointerDown={(e) => handlePointerDown({ type: 'overlay', id:image.id }, e)}
              style={{
-               position: 'absolute',
                left: `${image.position.x}%`,
                top: `${image.position.y}%`,
                width: `${image.size}%`,
                opacity: image.opacity,
                zIndex: image.zIndex,
-               transform: 'translate(-50%, -50%)',
              }}
             />
           ))}

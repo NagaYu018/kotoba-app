@@ -1,7 +1,8 @@
-# STATUS（2026-12-09 時点）
+# STATUS（2026-12-10 時点）
 
 ## 最初にやること
 - 別の端末では `git pull` の後、`~/dotfiles` の `./install.sh` と `npm ci`
+- **`src/App.tsx` の `<img>` の `className` を直す**：`` `'overlay-image' ${ ``のクォート `'` を外して `` `overlay-image ${ `` にする（今は引用符付きのクラス名になり、CSS が当たらない）。直したら `npm run dev` で画像の表示位置・ドラッグ・選択枠を確認
 - スマホ実機（本物の指操作）で、文字・画像のドラッグを確認する。DevTools のデバイス表示では確認済み（縦スクロールに奪われる問題は `touch-action: none` を `.quote-text` / `.source-text` / `.overlay-image` に付けて解消）
 - `npm audit` は開発用依存に脆弱性24件を報告（`--omit=dev` では0件）。対応は未検討
 
@@ -16,7 +17,7 @@
 ## 作業中
 なし（重ね画像のドラッグ移動は完了。次の作業を選ぶ）
 
-後で検討：`.overlay-image` の `position: absolute` と `transform` は `style` から CSS へ移すと、文字側と構成が揃う（任意）
+整理済み：変わらない値は CSS、state で変わる値は `style` に分ける（`.app` と `.overlay-image` を CSS へ移した）
 
 後で検討：位置更新を `{ x, y }` でまとめて渡すリファクタリング。更新関数は文字用・画像用に分けたままにし、同じ分岐が2か所目に必要になったら振り分け関数を作る
 
