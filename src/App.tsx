@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef} from 'react'
 import './App.css'
 
 //textの位置
@@ -283,6 +283,32 @@ function App() {
       })
   )}
 
+  //画像のサイズ更新
+  const handleImageSizeChange = (
+    imageId: number,
+    size: number
+  ) => {
+    setQuotes((prevQuotes) =>
+      prevQuotes.map((quote, index) => {
+        if (index !== currentIndex) {
+          return quote
+        }
+        return {
+          ...quote,
+          overlayImages: quote.overlayImages.map((image) => {
+            if (image.id !== imageId) {
+              return image
+            }
+            return {
+              ...image,
+              size,
+            }
+          })
+        }
+      })
+    )
+  }
+
   //ドラッグ処理
   const handlePointerDown = (
     target: DragTarget,
@@ -355,6 +381,11 @@ function App() {
     const randomIndex = candidates[Math.floor(Math.random() * candidates.length)]
     setCurrentIndex(randomIndex)
   }
+
+  const selectedImage =
+    activeTarget !== null && typeof activeTarget === 'object'
+      ? currentQuote.overlayImages.find((image) => image.id === activeTarget.id)
+      : undefined
 
   return (
     <>
@@ -478,6 +509,20 @@ function App() {
             }
           />
         </label>
+        {selectedImage && (
+          <label>
+            サイズ: {selectedImage.size}
+            <input 
+              type="range"
+              min={5}
+              max={100}
+              value={selectedImage.size}
+              onChange={(e) =>
+                handleImageSizeChange(selectedImage.id, Number(e.target.value))
+              } 
+            />
+          </label>
+        )}
       </div>
     </>
   )
