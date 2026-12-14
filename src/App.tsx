@@ -283,10 +283,11 @@ function App() {
       })
   )}
 
-  //画像のサイズ更新
-  const handleImageSizeChange = (
+  //画像の数値(サイズ・透明度)の更新
+  const handleImageValueChange = (
     imageId: number,
-    size: number
+    key: 'size' | 'opacity',
+    value: number
   ) => {
     setQuotes((prevQuotes) =>
       prevQuotes.map((quote, index) => {
@@ -301,7 +302,7 @@ function App() {
             }
             return {
               ...image,
-              size,
+              [key]: value
             }
           })
         }
@@ -510,18 +511,33 @@ function App() {
           />
         </label>
         {selectedImage && (
-          <label>
-            サイズ: {selectedImage.size}
-            <input 
-              type="range"
-              min={5}
-              max={100}
-              value={selectedImage.size}
-              onChange={(e) =>
-                handleImageSizeChange(selectedImage.id, Number(e.target.value))
-              } 
-            />
-          </label>
+          <>
+            <label>
+              サイズ: {selectedImage.size}
+              <input 
+                type="range"
+                min={5}
+                max={100}
+                value={selectedImage.size}
+                onChange={(e) =>
+                  handleImageValueChange(selectedImage.id, 'size', Number(e.target.value))
+                } 
+              />
+            </label>
+            <label>
+              不透明度: {selectedImage.opacity}
+              <input 
+                type="range"
+                min={0.1}
+                max={1}
+                step={0.05}
+                value={selectedImage.opacity}
+                onChange={(e) =>
+                  handleImageValueChange(selectedImage.id, 'opacity', Number(e.target.value))
+              }
+              />
+            </label>
+          </>
         )}
       </div>
     </>
