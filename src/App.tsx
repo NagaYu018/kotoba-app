@@ -27,6 +27,7 @@ type Background =
 type TextElement = {
   position: TextPosition
   style: TextStyle
+  zIndex: number          //重なり順
 }
 
 //追加画像の情報
@@ -74,6 +75,7 @@ const initialQuotes: Quote[] = [
         textAlign: 'center',
         letterSpacing: 0,
       },
+      zIndex: 1
     },
     sourceLayout: {
       position: { x: 50, y: 70 },
@@ -87,6 +89,7 @@ const initialQuotes: Quote[] = [
         textAlign: 'center',
         letterSpacing: 1,
       },
+      zIndex: 1
     },
     overlayImages: [],
   },
@@ -107,6 +110,7 @@ const initialQuotes: Quote[] = [
         textAlign: 'center',
         letterSpacing: 1,
       },
+      zIndex: 1
     },
     sourceLayout: {
       position: { x: 50, y: 30 },
@@ -120,6 +124,7 @@ const initialQuotes: Quote[] = [
         textAlign: 'center',
         letterSpacing: 1,
       },
+      zIndex: 1
     },
     overlayImages: [],
   },
@@ -139,6 +144,7 @@ const initialQuotes: Quote[] = [
         textAlign: 'right',
         letterSpacing: 1.5,
       },
+      zIndex: 1
     },
     sourceLayout: {
       position: { x: 20, y: 90 },
@@ -152,10 +158,19 @@ const initialQuotes: Quote[] = [
         textAlign: 'right',
         letterSpacing: 1.5,
       },
+      zIndex: 1
     },
     overlayImages: [],
   },
 ]
+
+function getNextZIndex(quote: Quote): number {
+  return Math.max(
+    quote.textLayout.zIndex,
+    quote.sourceLayout.zIndex,
+    ...quote.overlayImages.map((image) => image.zIndex)
+  ) + 1
+}
 
 function App() {
   //現在表示している言葉の番号（最初は０番目）
@@ -247,7 +262,10 @@ function App() {
           }
           return {
             ...quote,
-            overlayImages: [...quote.overlayImages, newImage]  //既存の配列に新しい要素を追加
+            overlayImages: [
+              ...quote.overlayImages, 
+              {...newImage, zIndex: getNextZIndex(quote)},
+            ] 
           }
         })
        )
@@ -286,7 +304,7 @@ function App() {
   //画像の数値(サイズ・透明度)の更新
   const handleImageValueChange = (
     imageId: number,
-    key: 'size' | 'opacity',
+    key: 'size' | 'opacity' | 'zIndex',
     value: number
   ) => {
     setQuotes((prevQuotes) =>
@@ -310,6 +328,24 @@ function App() {
     )
   }
 
+  //選んだ要素を最前面にする
+  const bringToFront = (target: DragTarget) => {
+    const nextZ = getNextZIndex(currentQuote)
+    if (target === 'textLayout' || target === 'sourceLayout'){
+      setQuotes((prevQuotes) =>
+        prevQuotes.map((quote, index) => {
+          if (index !== currentIndex) return quote
+          return {
+            ...quote,
+            [target]: {...quote[target], zIndex: nextZ}, 
+          }
+        })
+      )
+    } else {
+      handleImageValueChange(target.id, 'zIndex', nextZ)
+    }
+  }
+  
   //ドラッグ処理
   const handlePointerDown = (
     target: DragTarget,
@@ -317,7 +353,6 @@ function App() {
   ) => {
     e.stopPropagation()
     if(!containerRef.current) return
-
     const rect = containerRef.current.getBoundingClientRect()
     const pointerX = ((e.clientX - rect.left) / rect.width) * 100
     const pointerY = ((e.clientY - rect.top) / rect.height) * 100
@@ -339,6 +374,7 @@ function App() {
     
     draggingTarget.current = target
     setActiveTarget(target)
+    bringToFront(target)
   }
 
   //ドラッグ中
@@ -421,6 +457,7 @@ function App() {
           lineHeight: currentQuote.textLayout.style.lineHeight,
           textAlign: currentQuote.textLayout.style.textAlign,
           letterSpacing: `${currentQuote.textLayout.style.letterSpacing}px`,
+          zIndex: currentQuote.textLayout.zIndex,
           }}
         >
           {currentQuote.text}
@@ -439,6 +476,7 @@ function App() {
           lineHeight: currentQuote.sourceLayout.style.lineHeight,
           textAlign: currentQuote.sourceLayout.style.textAlign,
           letterSpacing: `${currentQuote.sourceLayout.style.letterSpacing}px`,
+          zIndex: currentQuote.sourceLayout.zIndex,
         }}
         >
           {currentQuote.source}
